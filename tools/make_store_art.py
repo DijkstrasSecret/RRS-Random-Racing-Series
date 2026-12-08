@@ -61,15 +61,15 @@ SCREENSHOTS = [
 
 # "About this game" banners: (file name, shot, focus x, focus y, slogan lines).
 BANNERS = [
-    ("02_feel_the_weight", "spa_night_tv_2", 0.45, 0.5, ["FEEL THE WEIGHT.", "FORGIVE THE MISTAKES."]),
+    ("02_feel_the_weight", "spa_night_tv_2", 0.45, 0.5, ["FEEL THE WEIGHT."]),
     ("03_cars_and_tracks", "holjes_noon_tv_1", 0.5, 0.5, ["22 CARS. 8 TRACKS.", "MORNING TO MIDNIGHT."]),
-    ("04_tournaments", "monza_noon_tv_1", 0.5, 0.5, ["SIX RACES. RANDOM TRACKS.", "NO SECOND CHANCES."]),
-    ("05_gamepad", "montalegre_sunset_tv_1", 0.5, 0.5, ["GRAB A PAD.", "EVERY SCREEN, NO MOUSE NEEDED."]),
+    ("04_tournaments", "monza_noon_tv_1", 0.5, 0.5, ["SIX RACES. RANDOM TRACKS."]),
 ]
 
-# The look comparison: the PS1 and PS2 copies of one frame, the focus point,
-# and where the slanted seam crosses the middle of the banner (0-1).
-COMPARE = ("cmp_monza_tv_0", "cmp_monza_tv_ps2_0", 0.58, 0.5, 0.5)
+# The look comparison: the PS1 and PS2 copies of one frame (front view, from
+# tests/screenshot_store.gd --view=front --compare=1), the focus point, the
+# zoom, and where the seam crosses the middle of the banner (0-1).
+COMPARE = ("front_silverstone_tv_3", "front_silverstone_tv_ps2_3", 0.5, 0.47, 1.8, 0.5)
 COMPARE_SLOGAN = "PS1 OR PS2? SWITCH THE LOOK ANY TIME."
 
 BANNER_SIZE = (1232, 560)
@@ -158,39 +158,42 @@ def slogan(img: Image.Image, lines: list) -> Image.Image:
     and yellow stripes under it."""
     img = shade(img, 0.0, 0.7).convert("RGBA")
     w, h = img.size
-    sizes = [62, 40]
+    sizes = [44, 28]
     layers = [slanted_text(t, sizes[min(i, 1)], (255, 255, 255) if i == 0 else YELLOW)
               for i, t in enumerate(lines)]
-    y = h - 40 - sum(l.height for l in layers) - 30
+    y = h - 36 - sum(l.height for l in layers) - 24
     for layer in layers:
-        img.alpha_composite(layer, (36, y))
-        y += layer.height - 6
+        img.alpha_composite(layer, (32, y))
+        y += layer.height - 4
+    # Stripes as long as the first line, the yellow one a little shorter.
+    red_end = 32 + layers[0].width - 20
     draw = ImageDraw.Draw(img)
-    draw.polygon([(56, y + 14), (w * 0.55 + 12, y + 14), (w * 0.55, y + 24), (44, y + 24)], fill=RED)
-    draw.polygon([(50, y + 32), (w * 0.45 + 12, y + 32), (w * 0.45, y + 42), (38, y + 42)], fill=YELLOW)
+    draw.polygon([(52, y + 10), (red_end + 9, y + 10), (red_end, y + 17), (43, y + 17)], fill=RED)
+    yel_end = 32 + round(layers[0].width * 0.8) - 20
+    draw.polygon([(47, y + 23), (yel_end + 9, y + 23), (yel_end, y + 30), (38, y + 30)], fill=YELLOW)
     return img.convert("RGB")
 
 
 def compare_banner(ps1: Image.Image, ps2: Image.Image) -> Image.Image:
     """PS1 on the left, PS2 on the right, split by a slanted white seam through
     the car, with the slogan across the top and a label at the foot of each side."""
-    _, _, fx, fy, seam = COMPARE
+    _, _, fx, fy, zoom, seam = COMPARE
     size = BANNER_SIZE
-    a = cover(ps1, size, fx, fy, zoom=1.3)
-    b = cover(ps2, size, fx, fy, zoom=1.3)
+    a = cover(ps1, size, fx, fy, zoom=zoom)
+    b = cover(ps2, size, fx, fy, zoom=zoom)
     w, h = size
-    tilt = 60  # px the seam leans over the banner's height
+    tilt = 24  # px the seam leans over the banner's height
     x0 = w * seam
     mask = Image.new("L", size, 0)
     ImageDraw.Draw(mask).polygon([(x0 + tilt, 0), (w, 0), (w, h), (x0 - tilt, h)], fill=255)
     img = Image.composite(b, a, mask)
     img = shade(img, 0.65, 0.0).convert("RGBA")
-    title = slanted_text(COMPARE_SLOGAN, 44, (255, 255, 255))
+    title = slanted_text(COMPARE_SLOGAN, 30, (255, 255, 255))
     img.alpha_composite(title, ((w - title.width) // 2, 18))
     draw = ImageDraw.Draw(img)
     draw.line([(x0 + tilt, 0), (x0 - tilt, h)], fill=(255, 255, 255), width=6)
-    for text, x in (("PS1", x0 - tilt - 200), ("PS2", x0 - tilt + 40)):
-        img.alpha_composite(slanted_text(text, 64, YELLOW), (round(x), h - 110))
+    for text, x in (("PS1", x0 - tilt - 150), ("PS2", x0 - tilt + 34)):
+        img.alpha_composite(slanted_text(text, 44, YELLOW), (round(x), h - 84))
     return img.convert("RGB")
 
 

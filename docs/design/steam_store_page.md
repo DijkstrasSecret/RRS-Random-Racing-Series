@@ -108,12 +108,11 @@ Text is allowed in description images, so the slogans live here, not on the caps
 
 | Banner | Slogan | Place it above |
 |---|---|---|
-| `store/banners/01_ps1_or_ps2.png` | PS1 OR PS2? SWITCH THE LOOK ANY TIME. The same frozen frame, PS1 on the left of a slanted seam and PS2 on the right. | The first paragraph |
-| `store/banners/02_feel_the_weight.png` | FEEL THE WEIGHT. FORGIVE THE MISTAKES. | "Feel the weight. Forgive the mistakes." |
+| `store/banners/01_ps1_or_ps2.png` | PS1 OR PS2? SWITCH THE LOOK ANY TIME. The same frozen frame of a car seen straight from the front, PS1 on the left of the seam and PS2 on the right. | The first paragraph |
+| `store/banners/02_feel_the_weight.png` | FEEL THE WEIGHT. | "Feel the weight. Forgive the mistakes." |
 | `store/banners/03_cars_and_tracks.png` | 22 CARS. 8 TRACKS. MORNING TO MIDNIGHT. | "22 cars, four classes" |
-| `store/banners/04_tournaments.png` | SIX RACES. RANDOM TRACKS. NO SECOND CHANCES. | "Tournaments that change every time" |
-| `store/banners/05_gamepad.png` | GRAB A PAD. EVERY SCREEN, NO MOUSE NEEDED. | "Made for a gamepad" |
+| `store/banners/04_tournaments.png` | SIX RACES. RANDOM TRACKS. | "Tournaments that change every time" |
 
-The comparison frames come from `tests/screenshot_store.gd --compare=1`, which freezes the race and saves the TV-camera frame in both looks. Slogans, shots and the seam position are set at the top of `tools/make_store_art.py`. The slogan font is Arial Black (DejaVu Sans Bold where Arial Black isn't installed).
+The comparison frames come from `tests/screenshot_store.gd --view=front --compare=1`, which freezes the race, puts the camera straight ahead of the car and saves that frame in both looks. Slogans, shots and the seam position are set at the top of `tools/make_store_art.py`. The slogan font is Arial Black (DejaVu Sans Bold where Arial Black isn't installed).
 
 A trailer is not made yet. Steam wants MP4 (H.264 video, AAC audio), up to 1920 × 1080 at 30 or 60 fps, mostly gameplay.
