@@ -293,41 +293,6 @@ CARS = {
         livery=dict(style="rally", stripe="white", accent="blue", number="24", number_s=2.1, number_z=0.6,
                     sponsor="VOLTA OIL", sponsor_bg=(0.95, 0.95, 0.93), sponsor_fg=(0.05, 0.22, 0.75), sponsor_s=3.0,
                     sponsor_z=0.6, sponsor_w=0.5)),
-    # --- NASCAR Cup Series (Next Gen): one shared chassis, three bodies -------------
-    "cup_camaro": dict(  # NASCAR Cup Chevrolet Camaro ZL1
-        L=4.88, W=2.03, H=1.28, wb=2.79, r=0.35, tw=0.31, fo=1.0, rocker=0.12,
-        belt=0.84, nose=0.62, cowl=0.93, deck=0.99, tail=0.98,
-        windshield=1.70, roof_front=2.42, roof_rear=3.28, deck_start=4.12,
-        tumble=0.70, nose_round=0.12, tail_round=0.06, crown=0.03, tail_drop=0.05,
-        paint=(0.98, 0.78, 0.06), grille="wide_slot", headlight="slim_swept",
-        taillight="pair_angular", wheel="spokes_black", calipers=False, bumpers="body", exhaust=0, mirrors="black",
-        spoiler="cup_blade", splitter=True, rub_strip=True,
-        detail=True, pillars=[3.28], door_seams=[2.0, 3.3], handles=[], arch_lips=False,
-        livery=dict(style="cup", stripe="black", accent="black", number="51", number_s=2.35, number_z=0.56,
-                    sponsor="TURBO FIZZ", sponsor_bg=(0.03, 0.03, 0.035), sponsor_fg=(0.98, 0.78, 0.06), sponsor_s=3.55,
-                    sponsor_z=0.62, sponsor_w=0.62)),
-    "cup_mustang": dict(  # NASCAR Cup Ford Mustang Dark Horse
-        L=4.88, W=2.03, H=1.28, wb=2.79, r=0.35, tw=0.31, fo=1.0, rocker=0.12,
-        belt=0.84, nose=0.66, cowl=0.93, deck=0.98, tail=0.97,
-        windshield=1.68, roof_front=2.40, roof_rear=3.55, deck_start=4.35,
-        tumble=0.68, nose_round=0.16, tail_round=0.08, crown=0.03, tail_drop=0.04,
-        paint=(0.05, 0.22, 0.75), grille="single_frame", headlight="angular",
-        taillight="vertical", wheel="spokes_black", calipers=False, bumpers="body", exhaust=0, mirrors="black",
-        spoiler="cup_blade", splitter=True, rub_strip=True,
-        detail=True, pillars=[3.5], door_seams=[2.0, 3.45], handles=[], arch_lips=False,
-        livery=dict(style="cup", stripe="white", accent="red", number="62", number_s=2.35, number_z=0.56,
-                    sponsor="HYPERCOLA", sponsor_bg=(0.82, 0.06, 0.07), sponsor_s=3.6, sponsor_z=0.62, sponsor_w=0.62)),
-    "cup_camry": dict(  # NASCAR Cup Toyota Camry XSE
-        L=4.88, W=2.03, H=1.28, wb=2.79, r=0.35, tw=0.31, fo=1.0, rocker=0.12,
-        belt=0.84, nose=0.64, cowl=0.93, deck=1.0, tail=0.99,
-        windshield=1.70, roof_front=2.40, roof_rear=3.30, deck_start=4.0,
-        tumble=0.70, nose_round=0.14, tail_round=0.06, crown=0.03, tail_drop=0.05,
-        paint=(0.95, 0.95, 0.93), grille="matrix", headlight="swept",
-        taillight="full_bar", wheel="spokes_black", calipers=False, bumpers="body", exhaust=0, mirrors="black",
-        spoiler="cup_blade", splitter=True, rub_strip=True,
-        detail=True, pillars=[3.3], door_seams=[2.0, 3.32], handles=[], arch_lips=False,
-        livery=dict(style="cup", stripe="red", accent="red", number="73", number_s=2.35, number_z=0.56,
-                    sponsor="GRIPMAX", sponsor_bg=(0.03, 0.03, 0.035), sponsor_s=3.55, sponsor_z=0.62, sponsor_w=0.62)),
 }
 
 SHARED = {
