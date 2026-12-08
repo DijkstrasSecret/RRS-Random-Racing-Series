@@ -361,7 +361,7 @@ func _draw_results(centre: Vector2) -> void:
 		_text_at(Vector2(panel.position.x + 60.0, y), label, 24, r.color)
 		_text_at(Vector2(panel.position.x + 400.0, y), time_text, 22, Color(1, 1, 1, 0.9))
 		y += row_h
-	var footer := "Backspace = race again      Esc / Start = menu"
+	var footer := "Backspace / Back = race again      Esc / Start = menu"
 	if Tournament.active:
 		footer = "Tournament podium coming up..." if Tournament.is_final() else "To the upgrade shop in a moment..."
 	_big(Vector2(centre.x, panel.end.y - 26.0), footer, 20, Color(1, 1, 1, 0.8))

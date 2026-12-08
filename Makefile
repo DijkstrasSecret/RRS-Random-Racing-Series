@@ -14,7 +14,7 @@ LYCHEE  ?= lychee
 ARGS    ?=
 
 SMOKE_TESTS := race_test lap_test drive_test car_stats_test damage_test \
-               tournament_test tournament_cards_test menu_test
+               tournament_test tournament_cards_test menu_test pad_only_test
 
 # Default arguments per test, taken from each test's header comment.
 race_test_ARGS       := --laps=1 --scene=circuit_race --track=spa

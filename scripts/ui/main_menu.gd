@@ -185,6 +185,13 @@ func _build_ui() -> void:
 		_show_welcome()
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	# Esc / B backs out of the TOURNAMENT choice (the other pages handle their own).
+	if _tour_menu and _tour_menu.visible and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_show_main()
+
+
 func _show_main() -> void:
 	_flow.visible = false
 	_fade.visible = true
