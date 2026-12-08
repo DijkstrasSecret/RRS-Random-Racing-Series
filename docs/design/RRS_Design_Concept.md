@@ -194,6 +194,7 @@ Brake bias · Diff lock · Ride height · Spring stiffness (soft↔stiff) · Dow
 - HUD: speed, gear, RPM bar with shift light, position, lap/sector times, mini-map, assist indicators.
 - Menus: Main → Series (roll / reroll / seed entry) → Car draft → Tuning → Race → Results.
 - Visual style: clean, bold motorsport typography, high contrast, colour-coded by series class.
+- **Settings** (main menu and pause menu, `scripts/ui/settings_panel.gd`): race, driving, look and camera, display and sound. The list scrolls, following the selection, above a fixed BACK. Display: FULLSCREEN; WINDOW SIZE when windowed (AUTO = maximised, or 1280 × 720 up to 2560 × 1440, never bigger than the screen, centred); VSYNC; FPS LIMIT (off, 30, 60, 120, 144). Physics always runs at 120 Hz, whatever the frame rate. All of these are saved in `user://settings.cfg` and applied at start-up and as soon as they change.
 - **Credits** (main menu → CREDITS, `scripts/ui/credits_panel.gd`): the team, the music (Pixabay Content License), the CC0 retro hatch model, the MIT-licensed circuit outline data, then the Godot Engine licence and every third-party notice. The Godot part is read from the engine at run time (`Engine.get_license_text`, `get_copyright_info`, `get_license_info`), so it always matches the exported engine. A new music track or bought asset must be added to the lists at the top of that script.
 
 ---

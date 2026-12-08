@@ -2,19 +2,33 @@ class_name SettingsPanel
 extends VBoxContainer
 ## Settings page used by the opening menu and the pause menu.
 ## Every change is applied straight away (where possible) and saved.
+## The rows scroll (following the selection) above a fixed BACK button.
 
 ## Emitted when the player leaves the settings (BACK or Esc / B).
 signal closed
 
+## Height of the scrolling list of settings, in pixels (1080p layout).
+const LIST_HEIGHT := 700.0
+
 var _rows: Array[Control] = []
+var _body: VBoxContainer
 
 
 func _ready() -> void:
 	GameSettings.ensure_loaded()
 	add_theme_constant_override("separation", 0)
 	add_child(MenuStyle.label("GAME SETTINGS", 36, MenuStyle.ACCENT))
+	var scroll := ScrollContainer.new()
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(0, LIST_HEIGHT)
+	add_child(scroll)
+	_body = VBoxContainer.new()
+	_body.add_theme_constant_override("separation", 0)
+	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_body)
 
-	add_child(MenuStyle.section("RACE"))
+	_body.add_child(MenuStyle.section("RACE"))
 	var laps := PackedStringArray()
 	for n in GameSettings.LAP_CHOICES:
 		laps.append(str(n))
@@ -27,12 +41,12 @@ func _ready() -> void:
 			func(i: int) -> void: GameSettings.ai_count = i)
 	_add_row("AI DIFFICULTY", GameSettings.DIFFICULTY_NAMES, GameSettings.ai_difficulty,
 			func(i: int) -> void: GameSettings.ai_difficulty = i)
-	add_child(MenuStyle.section("DRIVING"))
+	_body.add_child(MenuStyle.section("DRIVING"))
 	_add_row("HANDLING", PackedStringArray(["ARCADE", "SPORT", "SIM"]), GameSettings.handling_profile,
 			func(i: int) -> void: GameSettings.handling_profile = i)
 	_add_row("VIBRATION", PackedStringArray(["OFF", "ON"]), int(GameSettings.vibration),
 			func(i: int) -> void: GameSettings.vibration = i == 1)
-	add_child(MenuStyle.section("LOOK & CAMERA"))
+	_body.add_child(MenuStyle.section("LOOK & CAMERA"))
 	_add_row("VISUAL STYLE", PackedStringArray(["PS2", "PS1"]), clampi(GameSettings.look - 1, 0, 1),
 			func(i: int) -> void: GameSettings.look = i + 1)
 	_add_slider("RETRO EFFECT", 0.0, 100.0, 5.0, GameSettings.retro_strength, "%d%%",
@@ -47,9 +61,18 @@ func _ready() -> void:
 			func(v: float) -> void: GameSettings.fisheye = v)
 	_add_row("SPEED SHAKE & BLUR", PackedStringArray(["OFF", "ON"]), int(GameSettings.speed_fx),
 			func(i: int) -> void: GameSettings.speed_fx = i == 1)
-	add_child(MenuStyle.section("DISPLAY & SOUND"))
+	_body.add_child(MenuStyle.section("DISPLAY & SOUND"))
 	_add_row("FULLSCREEN", PackedStringArray(["OFF", "ON"]), int(GameSettings.fullscreen),
 			func(i: int) -> void: GameSettings.fullscreen = i == 1)
+	_add_row("WINDOW SIZE", GameSettings.WINDOW_SIZE_NAMES, GameSettings.window_size,
+			func(i: int) -> void: GameSettings.window_size = i)
+	_add_row("VSYNC", PackedStringArray(["OFF", "ON"]), int(GameSettings.vsync),
+			func(i: int) -> void: GameSettings.vsync = i == 1)
+	var caps := PackedStringArray()
+	for n in GameSettings.FPS_LIMITS:
+		caps.append("OFF" if n == 0 else str(n))
+	_add_row("FPS LIMIT", caps, maxi(GameSettings.FPS_LIMITS.find(GameSettings.max_fps), 0),
+			func(i: int) -> void: GameSettings.max_fps = GameSettings.FPS_LIMITS[i])
 	var volumes := PackedStringArray()
 	for n in 11:
 		volumes.append(str(n))
@@ -72,7 +95,7 @@ func _add_row(row_title: String, choices: PackedStringArray, start: int, apply: 
 		apply.call(i)
 		GameSettings.save()
 		GameSettings.apply_live(get_tree()))
-	add_child(row)
+	_body.add_child(row)
 	_rows.append(row)
 
 
@@ -84,7 +107,7 @@ func _add_slider(row_title: String, from: float, to: float, step_by: float, star
 	row.value_changed.connect(func(v: float) -> void:
 		apply.call(v)
 		GameSettings.save())
-	add_child(row)
+	_body.add_child(row)
 	_rows.append(row)
 
 
