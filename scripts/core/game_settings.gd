@@ -25,6 +25,12 @@ static var ai_difficulty: int = 1
 static var handling_profile: int = 1  ## 0 Arcade, 1 Sport, 2 Sim
 static var look: int = 2  ## 1 PS2, 2 PS1 (0 = old Modern look, no longer offered)
 static var fullscreen: bool = false
+## Window size when not fullscreen: index into WINDOW_SIZES (0 = maximised).
+static var window_size: int = 0
+## Wait for the screen refresh before showing a frame (no tearing).
+static var vsync: bool = true
+## Frame rate cap in frames per second, 0 = no cap. Physics always runs at 120 Hz.
+static var max_fps: int = 0
 static var vibration: bool = true
 ## Camera field of view (degrees) when standing still.
 static var fov: float = 64.0
@@ -60,6 +66,16 @@ static var tyre_wear: float = 100.0
 ## Car toughness in percent: 200 = takes half the crash damage.
 static var durability: float = 100.0
 const DAMAGE_NAMES: PackedStringArray = ["OFF", "VISUAL", "FULL"]
+## Window sizes offered when not fullscreen, in pixels; (0, 0) = maximised.
+const WINDOW_SIZES: Array[Vector2i] = [Vector2i.ZERO, Vector2i(1280, 720), Vector2i(1600, 900),
+		Vector2i(1920, 1080), Vector2i(2560, 1440)]
+const WINDOW_SIZE_NAMES: PackedStringArray = ["AUTO", "1280 × 720", "1600 × 900", "1920 × 1080", "2560 × 1440"]
+## Frame rate caps offered, in frames per second; 0 = no cap.
+const FPS_LIMITS: PackedInt32Array = [0, 30, 60, 120, 144]
+
+## The window mode and size last applied, so re-applying the same settings
+## does not move or resize the window.
+static var _applied_window := Vector3i(-1, -1, -1)
 
 static var _loaded: bool = false
 
@@ -110,8 +126,10 @@ static func ensure_loaded() -> void:
 		tyre_wear = [0.0, 100.0, 200.0][clampi(int(cfg.get_value("race", "tyre_wear", 1)), 0, 2)]
 	durability = clampf(float(cfg.get_value("race", "durability", durability)), 25.0, 300.0)
 	fullscreen = cfg.get_value("video", "fullscreen", fullscreen)
-	if fullscreen:
-		apply_window()
+	window_size = clampi(int(cfg.get_value("video", "window_size", window_size)), 0, WINDOW_SIZES.size() - 1)
+	vsync = cfg.get_value("video", "vsync", vsync)
+	max_fps = maxi(int(cfg.get_value("video", "max_fps", max_fps)), 0)
+	apply_window()
 	apply_volume()
 
 
@@ -135,6 +153,9 @@ static func save() -> void:
 	cfg.set_value("video", "retro_strength", retro_strength)
 	cfg.set_value("video", "fisheye_amount", fisheye)
 	cfg.set_value("video", "fullscreen", fullscreen)
+	cfg.set_value("video", "window_size", window_size)
+	cfg.set_value("video", "vsync", vsync)
+	cfg.set_value("video", "max_fps", max_fps)
 	cfg.set_value("audio", "sound", sound_volume)
 	cfg.set_value("audio", "music", music_volume)
 	cfg.set_value("garage", "p1_car", p1_car)
@@ -173,12 +194,29 @@ static func apply_volume() -> void:
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(maxf(music_volume / 10.0, 0.0001)))
 
 
-## Applies the fullscreen setting (fullscreen or maximised window). Does nothing headless.
+## Applies the display settings: fullscreen, or a maximised or fixed-size
+## window (centred, never bigger than the screen), plus vsync and the frame
+## rate cap. Does nothing headless, so tests run at full speed.
 static func apply_window() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	DisplayServer.window_set_mode(
-			DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_MAXIMIZED)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = max_fps
+	var size: Vector2i = WINDOW_SIZES[clampi(window_size, 0, WINDOW_SIZES.size() - 1)]
+	var want := Vector3i(int(fullscreen), size.x, size.y)
+	if want == _applied_window:
+		return
+	_applied_window = want
+	if fullscreen:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	elif size == Vector2i.ZERO:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
+	else:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		var screen := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
+		size = size.min(screen.size)
+		DisplayServer.window_set_size(size)
+		DisplayServer.window_set_position(screen.position + (screen.size - size) / 2)
 
 
 ## Applies the settings that can change mid-game (look, handling, window).
