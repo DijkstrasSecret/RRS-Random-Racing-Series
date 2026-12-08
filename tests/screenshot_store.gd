@@ -3,8 +3,6 @@ extends SceneTree
 ## and weather, filmed from the chase camera and from a low "TV" camera beside
 ## the car. The player's car is driven by an AI, so no input is needed.
 ## Saves user://screenshots/store/<name>_chase_<n>.png and <name>_tv_<n>.png.
-## The pause action is unbound for the run, so a stray gamepad press can't
-## pause the race.
 ## Run windowed at 1920 × 1080 with an override.cfg containing
 ## window/size/no_focus=true:
 ##   Godot.exe --path . --resolution 1920x1080 -s res://tests/screenshot_store.gd -- \
@@ -13,13 +11,16 @@ extends SceneTree
 ## --time (0 morning, 1 noon, 2 sunset, 3 night), --weather (0 clear, 1 hazy,
 ## 2 fog), --hud (1 shows the race HUD on the chase shots, 0 hides it),
 ## --at (seconds after the scene loads, comma-separated; the countdown takes
-## about 4 s). tools/make_store_art.py builds the store capsules from these.
+## about 4 s), --compare (1 also saves <name>_tv_ps2_<n>.png: the same frozen
+## TV frame in the PS2 look, next to the PS1 one, for the look comparison).
+## tools/make_store_art.py builds the store capsules from these.
 
 const OUT := "user://screenshots/store"
 
 var _name := "store"
 var _at: Array[float] = [8.0, 12.0, 16.0]
 var _hud := true
+var _compare := false
 var _start_ms := -1
 
 
@@ -44,6 +45,8 @@ func _init() -> void:
 			GameSettings.weather = int(value)
 		elif arg.begins_with("--hud="):
 			_hud = value == "1"
+		elif arg.begins_with("--compare="):
+			_compare = value == "1"
 		elif arg.begins_with("--at="):
 			_at.clear()
 			for part in value.split(","):
@@ -64,8 +67,6 @@ func _run() -> void:
 			ai.name = "AIDriver"
 			ai.skill = 0.9
 			node.add_child(ai)
-	# A gamepad touched while this runs would open the pause menu.
-	InputMap.action_erase_events("pause")
 	root.add_child(scene)
 	current_scene = scene
 	var layers: Array[CanvasLayer] = []
@@ -85,6 +86,8 @@ func _run() -> void:
 		cam.make_current()
 		_show(layers, false)
 		await _save("%s_tv_%d" % [_name, shot])
+		if _compare:
+			await _save_ps2("%s_tv_ps2_%d" % [_name, shot])
 		chase.make_current()
 	quit()
 
@@ -116,6 +119,21 @@ func _place_tv_camera(cam: Camera3D, hero: Vehicle, shot: int) -> void:
 			return
 	cam.global_position = xf.origin - fwd * 6.0 + Vector3.UP * 3.0
 	cam.look_at(car + fwd * 8.0, Vector3.UP)
+
+
+## Freezes the race, saves the same frame in the PS2 look, then goes back to PS1.
+func _save_ps2(shot_name: String) -> void:
+	paused = true
+	PhysicsServer3D.set_active(false)  # Jolt keeps stepping through a tree pause
+	for node in get_nodes_in_group("retro_look"):
+		node.set_level(RetroLook.Level.PS2)
+	for i in 3:
+		await process_frame
+	await _save(shot_name)
+	for node in get_nodes_in_group("retro_look"):
+		node.set_level(RetroLook.Level.PS1)
+	PhysicsServer3D.set_active(true)
+	paused = false
 
 
 func _show(layers: Array[CanvasLayer], on: bool) -> void:

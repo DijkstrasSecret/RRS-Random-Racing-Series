@@ -85,7 +85,7 @@ English (interface and subtitles). There is no voice acting.
 All images are built from in-game shots by scripts, so they can be redone after the game changes:
 
 1. `tests/screenshot_store.gd` takes chase and TV-camera shots of an AI race with a chosen car, track, time of day and weather (command in its header).
-2. `python tools/make_store_art.py` picks the shots, adds the logo and writes every image into `store/` at Steam's exact sizes.
+2. `python tools/make_store_art.py` picks the shots, adds the logo and writes every image into `store/` at Steam's exact sizes, plus the banners below.
 
 | Image | Size (px) | Text allowed | File |
 |---|---|---|---|
@@ -101,5 +101,19 @@ All images are built from in-game shots by scripts, so they can be redone after 
 | Community icon | 184 × 184 JPG | — | `store/community_icon.jpg` |
 | Shortcut icon | 256 × 256 PNG | — | `assets/ui/icon.png` |
 | Screenshots | 1920 × 1080 | none added | `store/screenshots/*.png` |
+
+### Banners for "About this game"
+
+Text is allowed in description images, so the slogans live here, not on the capsules or screenshots. Each banner is 1232 × 560 px; Steam scales it to the description column. Upload them in the store page editor and place them between the sections of the text above.
+
+| Banner | Slogan | Place it above |
+|---|---|---|
+| `store/banners/01_ps1_or_ps2.png` | PS1 OR PS2? SWITCH THE LOOK ANY TIME. The same frozen frame, PS1 on the left of a slanted seam and PS2 on the right. | The first paragraph |
+| `store/banners/02_feel_the_weight.png` | FEEL THE WEIGHT. FORGIVE THE MISTAKES. | "Feel the weight. Forgive the mistakes." |
+| `store/banners/03_cars_and_tracks.png` | 22 CARS. 8 TRACKS. MORNING TO MIDNIGHT. | "22 cars, four classes" |
+| `store/banners/04_tournaments.png` | SIX RACES. RANDOM TRACKS. NO SECOND CHANCES. | "Tournaments that change every time" |
+| `store/banners/05_gamepad.png` | GRAB A PAD. EVERY SCREEN, NO MOUSE NEEDED. | "Made for a gamepad" |
+
+The comparison frames come from `tests/screenshot_store.gd --compare=1`, which freezes the race and saves the TV-camera frame in both looks. Slogans, shots and the seam position are set at the top of `tools/make_store_art.py`. The slogan font is Arial Black (DejaVu Sans Bold where Arial Black isn't installed).
 
 A trailer is not made yet. Steam wants MP4 (H.264 video, AAC audio), up to 1920 × 1080 at 30 or 60 fps, mostly gameplay.
