@@ -215,12 +215,23 @@ func set_handling_profile(p: int) -> void:
 	var shape := TireModel.shape_from_falloff(assists.tire_falloff)
 	for w in wheels:
 		w.tire_shape = shape
+		w.brake_grip = assists.brake_grip
 	profile_changed.emit(handling_profile)
 
 
 ## Front wheel angle (radians) that full steering input gives right now.
 func current_steer_limit() -> float:
-	return assists.steer_limit(forward_speed, deg_to_rad(config.max_steer_deg), _wheelbase, config.tire_grip)
+	return assists.steer_limit(forward_speed, deg_to_rad(config.max_steer_deg), _wheelbase, _steer_grip())
+
+
+## Cornering grip (in g) the steering lock is sized for: the tyres' grip, plus
+## what a banked road adds (about the slope of the banking: Daytona's 31
+## degrees hold 0.6 g on their own), so the lock still reaches the grip limit
+## on the banking.
+func _steer_grip() -> float:
+	var roll := absf(global_basis.x.y)
+	var bank := roll / sqrt(maxf(1.0 - roll * roll, 0.01)) if not airborne else 0.0
+	return config.tire_grip + bank
 
 
 ## Distance between the front and rear axles, in metres.
@@ -265,7 +276,7 @@ func _physics_process(delta: float) -> void:
 
 	# --- Steering ---
 	var target := assists.steer_target(input.steer, forward_speed, lateral_speed,
-			deg_to_rad(config.max_steer_deg), _wheelbase, config.tire_grip)
+			deg_to_rad(config.max_steer_deg), _wheelbase, _steer_grip())
 	# At speed the wheels turn more slowly (the usable lock is small there):
 	# about 0.2 s to full lock, so a flick of the stick can't make the car dart.
 	var steer_speed := minf(config.steer_rate, maxf(current_steer_limit() * 5.0, 0.35))
@@ -314,7 +325,8 @@ func _physics_process(delta: float) -> void:
 	for w in wheels:
 		var t := front_brake if w.is_front else rear_brake
 		if brk > 0.01:
-			var f := assists.abs_factor(w.slip_ratio * signf(w.v_long), config.tire_peak_slip_ratio)
+			var lateral := absf(tan(w.slip_angle)) / maxf(w.tan_peak_angle, 0.01)
+			var f := assists.abs_factor(w.slip_ratio * signf(w.v_long), config.tire_peak_slip_ratio, lateral)
 			if f < 0.98:
 				abs_active = true
 			t *= f

@@ -30,6 +30,15 @@ var tc_start: float = 1.1
 var lsd_min: float = 0.3
 ## Body slip (degrees) where stability control starts cutting power.
 var esc_start_deg: float = 5.0
+## ABS lets a braking tyre slip up to this × its best slip ratio.
+var abs_target: float = 1.3
+## How much ABS leaves room for steering: 0 = ignores cornering, 1 = keeps
+## the tyre at its combined grip peak, so a car braking while turning still
+## turns instead of ploughing on.
+var abs_corner: float = 0.0
+## Extra braking grip (× the tyre's grip, braking direction only). Arcade
+## cars stop shorter than real ones; 1 = real.
+var brake_grip: float = 1.0
 
 var _tc_factor: float = 1.0
 
@@ -44,11 +53,17 @@ func set_profile(p: int) -> void:
 			tc_start = 0.85
 			lsd_min = 0.4
 			esc_start_deg = 6.5
+			abs_target = 1.0
+			abs_corner = 1.0
+			brake_grip = 1.2
 		Profile.SIM:
 			_apply(2.3, 0.0, 0.0, 0.0, 1.0, 0.7, 0.0)
 			esc = 0.0
 			tc_start = 1.3
 			lsd_min = 0.0
+			abs_target = 1.3
+			abs_corner = 0.0
+			brake_grip = 1.0
 		_:
 			profile = Profile.SPORT
 			_apply(1.6, 0.45, 0.35, 0.7, 0.8, 0.88, 0.5)
@@ -56,6 +71,9 @@ func set_profile(p: int) -> void:
 			tc_start = 1.0
 			lsd_min = 0.25
 			esc_start_deg = 4.5
+			abs_target = 1.3
+			abs_corner = 0.0
+			brake_grip = 1.0
 
 
 ## Name of the current profile: "Arcade", "Sport" or "Sim".
@@ -92,10 +110,15 @@ func steer_target(input: float, v_long: float, v_lat: float, max_steer: float,
 
 
 ## Largest front wheel angle (radians) full steering input gives at this speed.
+## The angle where cornering grip peaks is about 1.4 × the geometric angle
+## for a grip-limited turn (measured on every car from 100 to 250 km/h), so
+## full input asks for `steer_overdrive` × that. A fixed extra angle on top
+## would dominate at high speed: at 250 km/h a third of the stick already
+## used all the grip and the rest spun the car.
 func steer_limit(v_long: float, max_steer: float, wheelbase: float, grip: float) -> float:
 	var v := maxf(absf(v_long), 1.0)
-	var grip_angle := wheelbase * grip * 9.81 / (v * v) + deg_to_rad(2.0)
-	return clampf(grip_angle * steer_overdrive, deg_to_rad(3.0), max_steer)
+	var peak_angle := 1.4 * wheelbase * grip * 9.81 / (v * v) + deg_to_rad(0.2)
+	return clampf(peak_angle * steer_overdrive, deg_to_rad(0.8), max_steer)
 
 
 ## Throttle multiplier (0..1) from the driven wheels' slip last tick.
@@ -135,9 +158,14 @@ func oversteer_cut(beta: float, speed: float) -> float:
 
 
 ## Brake torque multiplier (0..1). `slip` is the slip ratio signed so that
-## negative = wheel turning slower than the ground (locking).
-func abs_factor(slip: float, peak_slip: float) -> float:
+## negative = wheel turning slower than the ground (locking). `lateral` is
+## the tyre's sideways slip as a fraction of its best slip angle (0..1):
+## with `abs_corner` on, the more the tyre is cornering, the less it may
+## slip lengthways, so braking and steering share its grip.
+func abs_factor(slip: float, peak_slip: float, lateral: float = 0.0) -> float:
 	if abs_strength <= 0.0:
 		return 1.0
-	var excess := clampf((-slip - peak_slip * 1.3) / (peak_slip * 2.0), 0.0, 1.0)
+	var lat := clampf(lateral, 0.0, 1.0) * abs_corner
+	var target := peak_slip * abs_target * sqrt(maxf(1.0 - lat * lat, 0.1))
+	var excess := clampf((-slip - target) / (peak_slip * 2.0), 0.0, 1.0)
 	return 1.0 - excess * abs_strength * 0.85

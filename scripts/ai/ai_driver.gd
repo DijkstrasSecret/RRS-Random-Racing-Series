@@ -228,10 +228,10 @@ func _build_profile() -> void:
 	var heavy := clampf(1.0 - (_vehicle.config.mass - 1300.0) / 9000.0, 0.85, 1.05)
 	_tyre_condition = _mean_tyre_condition()
 	var grip := _vehicle.config.tire_grip * heavy * 9.81 * _tyre_condition
-	# Braking: every car stops at about 0.88 x its tyre grip in g with the pedal
-	# fully down (tests/brake_probe.gd), heavy or not. A top driver uses nearly
-	# all of it, as late as it can.
-	var stop := _vehicle.config.tire_grip * 0.88 * 9.81 * _tyre_condition
+	# Braking: on Arcade every car stops at about 1.04 x its tyre grip in g
+	# with the pedal fully down (1.0 to 1.09, tests/brake_probe.gd), heavy or
+	# not. A top driver uses nearly all of it, as late as it can.
+	var stop := _vehicle.config.tire_grip * 1.04 * 9.81 * _tyre_condition
 	# A flat tyre or a wheel gone: the car pulls and slides, so nurse it home.
 	_flat = _has_flat()
 	if _flat:
