@@ -1,6 +1,6 @@
 extends SceneTree
-## Saves screenshots of the race flow screens (car select for 1 and 2 players,
-## track select, race settings) to user://screenshots, with no user input.
+## Saves screenshots of the credits page (top and further down) and the race
+## flow screens (car select for 1 and 2 players, track select, race settings) to user://screenshots, with no user input.
 ## Run windowed with an override.cfg containing window/size/no_focus=true:
 ##   Godot.exe --path . -s res://tests/screenshot_menus.gd
 ## The saved settings file is put back afterwards.
@@ -23,6 +23,14 @@ func _run() -> void:
 	change_scene_to_file(GameSettings.MAIN_MENU)
 	await _frames(20)
 	var menu := current_scene
+	menu._show_credits()
+	await _frames(20)
+	await _save("credits")
+	var credits := menu.find_children("*", "CreditsPanel", true, false)[0] as CreditsPanel
+	credits._text.get_v_scroll_bar().value = 1500.0
+	await _frames(10)
+	await _save("credits_2")
+	menu._show_main()
 	GameSettings.p1_car = "braxton"
 	GameSettings.p2_car = "atmaca"
 	GameSettings.track = "spa"

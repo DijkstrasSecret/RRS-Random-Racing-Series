@@ -1,6 +1,6 @@
 extends SceneTree
 ## Walks through the menus like a player would (keyboard / gamepad actions):
-## opening menu -> settings -> change laps -> back -> race (car select, track
+## opening menu -> settings -> change laps -> back -> credits -> back -> race (car select, track
 ## select, race settings) -> pause -> resume -> pause -> main menu -> split
 ## screen (both players choose at once). Restores the saved settings afterwards.
 ## Run: Godot_console.exe --headless --path . -s res://tests/menu_test.gd
@@ -56,6 +56,22 @@ func _run() -> void:
 	await _pad(JOY_BUTTON_B, 1)
 	focused = root.gui_get_focus_owner() as Button
 	_check("gamepad: B goes back to the main list", focused != null and focused.text == "RACE")
+
+	# CREDITS (after CONTROLS): the page opens, holds the licence notices, B leaves.
+	for i in 7:
+		await _action("ui_down")
+	focused = root.gui_get_focus_owner() as Button
+	_check("CREDITS is in the main list (%s)" % (focused.text if focused else "nothing"),
+			focused != null and focused.text == "CREDITS")
+	await _action("ui_accept")
+	var credits := _find(current_scene, "CreditsPanel") as CreditsPanel
+	var page := CreditsPanel.credits_bbcode()
+	_check("credits page opens", credits != null and credits.is_visible_in_tree())
+	_check("credits hold the Godot licence and third-party notices (%d chars)" % page.length(),
+			page.contains("Godot Engine") and page.contains("Jolt") and page.contains("FreeType") and page.contains("Bacinger"))
+	await _pad(JOY_BUTTON_B, 1)
+	focused = root.gui_get_focus_owner() as Button
+	_check("B leaves the credits", focused != null and focused.text == "RACE" and not credits.is_visible_in_tree())
 
 	# RACE -> car select -> track select -> race settings -> race.
 	await _pad(JOY_BUTTON_A, 0)
