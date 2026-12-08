@@ -101,7 +101,7 @@ Suggested order: **MF-1 and MF-2 first** (they're decisions that shape everythin
   - `PlayerInput.poll` reads the global `Input` singleton during the car's physics update (`player_input.gd:57-87`).
   - Button presses are one-tick bools (`vehicle_input.gd:13-20`) that are lost or doubled under packet loss.
   - The Vehicle writes back into its input object for the countdown lock and pit limiter (`vehicle.gd:234-238, 472-491`).
-  - Player identity is the action prefix `""`/`p1_`/`p2_`, with gamepad devices 0/1 hard-wired (`player_input.gd:27, 37-40, 122-126`; `input_actions.gd:53-71`).
+  - Player identity is the action prefix `""`/`p1_`/`p2_`, with gamepad devices 0/1 hard-wired (`player_input.gd:27, 37-40, 122-126`). `ControlBindings._build` (`scripts/input/control_bindings.gd`) turns each remappable control into the three slot actions, with devices -1/0/1. It already holds one key map per slot, which the player-slot fix below can reuse.
 - **Why it matters:** there's no per-tick command to send, timestamp, buffer or replay, so this layer gets rewritten anyway once netcode starts.
 - **Note:** reviewer B rated this nice-to-have. It's listed as must-fix because every netcode design needs it first.
 - **Fix:** define `InputCommand {tick, steer, throttle, brake, handbrake, buttons}` and work out presses by comparing buttons with the previous tick. The Vehicle copies the command and never changes it. Add a `NetworkInput` subclass and a local "player slot" object (slot index, device, key map) instead of string prefixes.

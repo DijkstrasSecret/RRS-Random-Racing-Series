@@ -133,9 +133,10 @@ static func ensure_loaded() -> void:
 	apply_volume()
 
 
-## Tests call this so the saved file doesn't change their results.
+## Tests call this so the saved settings and controls don't change their results.
 static func use_defaults() -> void:
 	_loaded = true
+	ControlBindings.use_defaults()
 
 
 ## Writes every setting to user://settings.cfg.

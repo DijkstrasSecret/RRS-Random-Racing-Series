@@ -1,49 +1,139 @@
 class_name ControlsPanel
 extends VBoxContainer
-## "How to drive" page: keyboard and gamepad layouts side by side.
+## CONTROLS page: every driving control for player 1's keys, player 2's keys
+## and the gamepad, and each one can be changed (ControlBindings). Select a
+## cell, press Enter / A, then press the new key or button; Esc or START
+## cancels. Analog inputs (triggers, sticks) are shown but fixed.
 
 ## Emitted when the player leaves the page (BACK or Esc / B).
 signal closed
 
-## Plain (untyped) nested array: a typed Array[PackedStringArray] constant
-## loads with empty rows in Godot 4.7.
-const ROWS := [
-	["", "KEYBOARD (P1 / P2)", "GAMEPAD"],
-	["Throttle", "W  /  Up", "RT (analog)"],
-	["Brake / reverse", "S  /  Down", "LT (analog)"],
-	["Steer", "A D  /  Left Right", "Left stick or D-pad"],
-	["Handbrake", "Space  /  ( / )", "A"],
-	["Shift down / up", "Q E  /  , .", "LB / RB"],
-	["Recover car", "R  /  Enter", "Y"],
-	["Nitro (tournament)", "L-Shift  /  R-Shift", "X"],
-	["Camera", "C  /  '", "Right stick click"],
-	["Camera angle", "Z X  /  Num 4 6", "Right stick left / right"],
-	["Look back", "B  /  Num 8", "Right stick forward"],
+## Fixed controls listed under the table: [what, keys, gamepad].
+const FIXED_ROWS := [
 	["Pause menu", "Esc", "Start"],
-	["Visual style", "V", ""],
-	["Telemetry", "F1", ""],
+	["Restart race", "Backspace", "Back"],
+	["Visual style / telemetry", "V  /  F1", ""],
 ]
+
+const COLUMNS := [ControlBindings.P1, ControlBindings.P2, ControlBindings.PAD]
+const CELL_WIDTH := 250.0
+
+## Cell buttons by "<id>/<column>".
+var _cells: Dictionary = {}
+## The cell waiting for a key or button: {"id", "column", "button"}; empty when not.
+var _capture: Dictionary = {}
+var _hint: Label
 
 
 func _ready() -> void:
+	add_theme_constant_override("separation", 2)
 	add_child(MenuStyle.label("CONTROLS", 40, MenuStyle.ACCENT))
 	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 36)
-	grid.add_theme_constant_override("v_separation", 8)
-	for r in ROWS.size():
-		for c in 3:
-			var header := r == 0 or c == 0
-			grid.add_child(MenuStyle.label(str(ROWS[r][c]), 20, MenuStyle.ACCENT if header else MenuStyle.TEXT))
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 0)
+	for text: String in ["", "PLAYER 1 KEYS", "PLAYER 2 KEYS", "GAMEPAD"]:
+		grid.add_child(MenuStyle.label(text, 18, MenuStyle.ACCENT))
+	for b: Dictionary in ControlBindings.BINDINGS:
+		grid.add_child(MenuStyle.label(b.label, 20, MenuStyle.TEXT))
+		for column: String in COLUMNS:
+			if column == ControlBindings.PAD and int(b[ControlBindings.PAD]) < 0:
+				# A disabled button, so the text lines up with the editable cells.
+				var fixed := Button.new()
+				fixed.text = b.get("fixed", "")
+				fixed.alignment = HORIZONTAL_ALIGNMENT_LEFT
+				fixed.custom_minimum_size = Vector2(CELL_WIDTH, 0)
+				fixed.add_theme_font_size_override("font_size", 20)
+				fixed.add_theme_color_override("font_disabled_color", MenuStyle.DIM)
+				fixed.disabled = true
+				fixed.focus_mode = Control.FOCUS_NONE
+				grid.add_child(fixed)
+				continue
+			var cell := Button.new()
+			cell.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			cell.custom_minimum_size = Vector2(CELL_WIDTH, 0)
+			cell.add_theme_font_size_override("font_size", 20)
+			cell.focus_mode = Control.FOCUS_ALL
+			cell.clip_text = true
+			cell.mouse_entered.connect(cell.grab_focus)
+			var id: String = b.id
+			cell.pressed.connect(func() -> void: _start_capture(id, column, cell))
+			_cells["%s/%s" % [id, column]] = cell
+			grid.add_child(cell)
 	add_child(grid)
-	add_child(MenuStyle.label("Split screen: player 1 = left keys + gamepad 1, player 2 = right keys + gamepad 2.", 17, MenuStyle.DIM))
-	var back := MenuStyle.button("BACK", func() -> void: closed.emit())
-	add_child(back)
+	var fixed_grid := GridContainer.new()
+	fixed_grid.columns = 3
+	fixed_grid.add_theme_constant_override("h_separation", 36)
+	for row: Array in FIXED_ROWS:
+		for c in 3:
+			fixed_grid.add_child(MenuStyle.label(str(row[c]), 17, MenuStyle.DIM))
+	add_child(fixed_grid)
+	_hint = MenuStyle.label("", 17, MenuStyle.DIM)
+	add_child(_hint)
+	add_child(MenuStyle.button("RESET TO DEFAULTS", func() -> void:
+		_capture = {}
+		ControlBindings.reset()
+		_refresh()))
+	add_child(MenuStyle.button("BACK", func() -> void: closed.emit()))
+	_refresh()
 
 
-## Gives keyboard and gamepad focus to the first button.
+## Gives keyboard and gamepad focus to the first control cell.
 func focus_first() -> void:
-	MenuStyle.focus_first(self)
+	_capture = {}
+	_refresh()
+	var first: Button = _cells["%s/%s" % [ControlBindings.BINDINGS[0].id, ControlBindings.P1]]
+	first.grab_focus.call_deferred()
+
+
+func _refresh() -> void:
+	for key: String in _cells:
+		var parts := key.split("/")
+		(_cells[key] as Button).text = ControlBindings.label(parts[0], parts[1])
+	_hint.text = ("Press the new key   (Esc / START: cancel)" if not _capture.is_empty()
+			else "Select a control and press Enter / A to change it.  Split screen: player 1 = gamepad 1, player 2 = gamepad 2.")
+
+
+func _start_capture(id: String, column: String, cell: Button) -> void:
+	_capture = {"id": id, "column": column, "button": cell}
+	cell.text = "press a button…" if column == ControlBindings.PAD else "press a key…"
+	_hint.text = ("Press the new gamepad button   (Esc / START: cancel)" if column == ControlBindings.PAD
+			else "Press the new key   (Esc / START: cancel)")
+
+
+func _finish_capture() -> void:
+	var cell: Button = _capture.button
+	_capture = {}
+	_refresh()
+	cell.grab_focus.call_deferred()
+
+
+func _input(event: InputEvent) -> void:
+	if _capture.is_empty() or not is_visible_in_tree():
+		return
+	if event is InputEventMouseMotion:
+		return
+	get_viewport().set_input_as_handled()
+	var column: String = _capture.column
+	if event is InputEventKey and event.pressed and not event.echo:
+		var k := event as InputEventKey
+		if k.physical_keycode == KEY_ESCAPE:
+			_finish_capture()
+		elif column != ControlBindings.PAD:
+			var bound := InputEventKey.new()
+			bound.physical_keycode = k.physical_keycode
+			# Shift / Ctrl / Alt keep their side, so P1 and P2 can share one.
+			if k.physical_keycode in [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]:
+				bound.location = k.location
+			ControlBindings.bind(_capture.id, column, bound)
+			_finish_capture()
+	elif event is InputEventJoypadButton and event.pressed:
+		var button := (event as InputEventJoypadButton).button_index
+		if button == JOY_BUTTON_START:
+			_finish_capture()
+		elif column == ControlBindings.PAD and button not in ControlBindings.RESERVED_BUTTONS:
+			ControlBindings.bind(_capture.id, column, button)
+			_finish_capture()
 
 
 func _unhandled_input(event: InputEvent) -> void:
