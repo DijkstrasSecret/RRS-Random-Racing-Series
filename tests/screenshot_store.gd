@@ -3,8 +3,6 @@ extends SceneTree
 ## and weather, filmed from the chase camera and from a low "TV" camera beside
 ## the car. The player's car is driven by an AI, so no input is needed.
 ## Saves user://screenshots/store/<name>_chase_<n>.png and <name>_tv_<n>.png.
-## The pause action is unbound for the run, so a stray gamepad press can't
-## pause the race.
 ## Run windowed at 1920 × 1080 with an override.cfg containing
 ## window/size/no_focus=true:
 ##   Godot.exe --path . --resolution 1920x1080 -s res://tests/screenshot_store.gd -- \
@@ -13,13 +11,19 @@ extends SceneTree
 ## --time (0 morning, 1 noon, 2 sunset, 3 night), --weather (0 clear, 1 hazy,
 ## 2 fog), --hud (1 shows the race HUD on the chase shots, 0 hides it),
 ## --at (seconds after the scene loads, comma-separated; the countdown takes
-## about 4 s). tools/make_store_art.py builds the store capsules from these.
+## about 4 s), --view (tv: the low side camera, the default; front: straight
+## ahead of the car, looking back at its nose, centred), --compare (1 also
+## saves <name>_tv_ps2_<n>.png: the same frozen
+## TV frame in the PS2 look, next to the PS1 one, for the look comparison).
+## tools/make_store_art.py builds the store capsules from these.
 
 const OUT := "user://screenshots/store"
 
 var _name := "store"
 var _at: Array[float] = [8.0, 12.0, 16.0]
 var _hud := true
+var _compare := false
+var _front := false
 var _start_ms := -1
 
 
@@ -44,6 +48,10 @@ func _init() -> void:
 			GameSettings.weather = int(value)
 		elif arg.begins_with("--hud="):
 			_hud = value == "1"
+		elif arg.begins_with("--view="):
+			_front = value == "front"
+		elif arg.begins_with("--compare="):
+			_compare = value == "1"
 		elif arg.begins_with("--at="):
 			_at.clear()
 			for part in value.split(","):
@@ -64,8 +72,6 @@ func _run() -> void:
 			ai.name = "AIDriver"
 			ai.skill = 0.9
 			node.add_child(ai)
-	# A gamepad touched while this runs would open the pause menu.
-	InputMap.action_erase_events("pause")
 	root.add_child(scene)
 	current_scene = scene
 	var layers: Array[CanvasLayer] = []
@@ -81,10 +87,15 @@ func _run() -> void:
 		await _until(_at[shot])
 		_show(layers, _hud)
 		await _save("%s_chase_%d" % [_name, shot])
+		if _compare:
+			_freeze(true)  # place the camera on the frozen car, so both looks match it
 		_place_tv_camera(cam, hero, shot)
 		cam.make_current()
 		_show(layers, false)
 		await _save("%s_tv_%d" % [_name, shot])
+		if _compare:
+			await _save_ps2("%s_tv_ps2_%d" % [_name, shot])
+			_freeze(false)
 		chase.make_current()
 	quit()
 
@@ -97,6 +108,16 @@ func _place_tv_camera(cam: Camera3D, hero: Vehicle, shot: int) -> void:
 	var fwd := -xf.basis.z
 	var car := xf.origin + Vector3.UP * 0.7
 	var space := hero.get_world_3d().direct_space_state
+	if _front:
+		# Straight ahead on the car's centre line, a little above the bonnet;
+		# closer in if another car is in the way.
+		for dist: float in [7.0, 6.0, 5.0]:
+			var front := xf.origin + fwd * dist + Vector3.UP * 1.0
+			var probe := PhysicsRayQueryParameters3D.create(car, front, 3, [hero.get_rid()])
+			if space.intersect_ray(probe).is_empty() or dist == 5.0:
+				cam.global_position = front
+				cam.look_at(xf.origin + Vector3.UP * 0.6, Vector3.UP)
+				return
 	var ahead := shot % 2 == 0
 	for attempt in 3:
 		var side := (1.0 if shot % 4 < 2 else -1.0) * (-1.0 if attempt == 1 else 1.0)
@@ -116,6 +137,23 @@ func _place_tv_camera(cam: Camera3D, hero: Vehicle, shot: int) -> void:
 			return
 	cam.global_position = xf.origin - fwd * 6.0 + Vector3.UP * 3.0
 	cam.look_at(car + fwd * 8.0, Vector3.UP)
+
+
+## Stops (true) or restarts (false) the race: the tree and the physics.
+func _freeze(on: bool) -> void:
+	paused = on
+	PhysicsServer3D.set_active(not on)  # Jolt keeps stepping through a tree pause
+
+
+## Saves the current (frozen) frame in the PS2 look, then goes back to PS1.
+func _save_ps2(shot_name: String) -> void:
+	for node in get_nodes_in_group("retro_look"):
+		node.set_level(RetroLook.Level.PS2)
+	for i in 3:
+		await process_frame
+	await _save(shot_name)
+	for node in get_nodes_in_group("retro_look"):
+		node.set_level(RetroLook.Level.PS1)
 
 
 func _show(layers: Array[CanvasLayer], on: bool) -> void:
