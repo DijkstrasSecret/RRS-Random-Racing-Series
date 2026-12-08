@@ -115,4 +115,23 @@ Text is allowed in description images, so the slogans live here, not on the caps
 
 The comparison frames come from `tests/screenshot_store.gd --view=front --compare=1`, which freezes the race, puts the camera straight ahead of the car and saves that frame in both looks. Slogans, shots and the seam position are set at the top of `tools/make_store_art.py`. The slogan font is Arial Black (DejaVu Sans Bold where Arial Black isn't installed).
 
-A trailer is not made yet. Steam wants MP4 (H.264 video, AAC audio), up to 1920 × 1080 at 30 or 60 fps, mostly gameplay.
+### Trailer
+
+`python tools/make_trailer.py --godot <Godot_console.exe>` builds `build/trailer/rrs_trailer.mp4`: about 45 s of gameplay at 1920 × 1080, 60 fps, H.264 video and AAC audio, as Steam asks for. Upload it in the store page editor as the first trailer, category "Gameplay".
+
+- `tests/record_trailer.gd` films each shot with Godot's movie maker: an AI race with a scripted camera, no HUD (except the split-screen shot) and no game music. The shots, their tracks, cars, times of day and cameras are listed at its top.
+- The tool cuts the shots in order, lays a caption over each in the banner style, ends on the logo, and puts the music under it with the cars' sound quieter underneath. The song is timed so its own ending lands on the logo.
+
+| Shot | Caption |
+|---|---|
+| Grid start at sunset, trackside camera | FEEL THE WEIGHT. |
+| Chase camera in the pack | 22 CARS. |
+| Rallycross gravel, trackside camera | 8 TRACKS. TARMAC AND GRAVEL. |
+| Night, camera ahead of the car | MORNING TO MIDNIGHT. |
+| Fog on dirt, chase camera | SUN, HAZE AND FOG. |
+| Front camera switching PS1 / PS2 every 1.5 s | PS1 OR PS2? SWITCH ANY TIME. |
+| Split-screen race | RACE A FRIEND. SPLIT-SCREEN. |
+| Camera circling a car | SIX RACES. RANDOM TRACKS. |
+| Logo, 4 s | — |
+
+The music is "Racing Speed Brass Music" by gr0za (Pixabay Content License, which allows use in a game's trailer). The finished MP4 stays in `build/`, which is git-ignored, because it carries that music; only the scripts are in the repo.
