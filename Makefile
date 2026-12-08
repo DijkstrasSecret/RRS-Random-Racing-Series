@@ -27,7 +27,7 @@ test_target = $(if $(wildcard tests/$(1).tscn),res://tests/$(1).tscn,-s res://te
 HIDE_MUSIC_ERRORS := awk '/ERROR:.*(mp3|soundtrack)/ {skip=1; next} skip && /^[[:space:]]/ {next} {skip=0; print}'
 
 .DEFAULT_GOAL := help
-.PHONY: help play editor import test hitbox docs-check car-configs sounds pdf
+.PHONY: help play editor import test hitbox docs-check car-configs sounds pdf store-art
 
 help: ## List the commands
 	@grep -hE '^[a-zA-Z_%-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-16s %s\n", $$1, $$2}'
@@ -75,3 +75,6 @@ sounds: ## Regenerate the car sound effects
 
 pdf: ## Rebuild the design doc PDF (needs Edge or Chrome)
 	$(PY) tools/md_to_pdf.py docs/design/RRS_Design_Concept.md
+
+store-art: ## Rebuild the Steam store images in store/ from the shots of tests/screenshot_store.gd
+	$(PY) tools/make_store_art.py
