@@ -12,6 +12,7 @@ var _main: VBoxContainer
 var _settings: SettingsPanel
 var _controls: ControlsPanel
 var _credits: CreditsPanel
+var _welcome: WelcomePanel
 var _garage: GaragePanel
 var _preview: CarPreview
 var _summary: Label
@@ -142,6 +143,10 @@ func _build_ui() -> void:
 	_credits.visible = false
 	_credits.closed.connect(_show_main)
 	column.add_child(_credits)
+	_welcome = WelcomePanel.new()
+	_welcome.visible = false
+	_welcome.closed.connect(_show_main)
+	column.add_child(_welcome)
 	_garage = GaragePanel.new()
 	_garage.visible = false
 	_garage.closed.connect(_show_main)
@@ -157,7 +162,7 @@ func _build_ui() -> void:
 	_garage.car_shown.connect(_preview.show_car)
 
 	_build_flow(root)
-	for panel: Control in [_main, _tour_menu, _settings, _controls, _credits, _garage, _race_settings, _tour_settings]:
+	for panel: Control in [_main, _tour_menu, _settings, _controls, _credits, _welcome, _garage, _race_settings, _tour_settings]:
 		if panel:
 			MenuStyle.card(panel)
 
@@ -174,7 +179,10 @@ func _build_ui() -> void:
 	version.position += Vector2(-30, -40)
 	root.add_child(version)
 
-	_show_main()
+	if GameSettings.welcome_seen:
+		_show_main()
+	else:
+		_show_welcome()
 
 
 func _show_main() -> void:
@@ -184,6 +192,7 @@ func _show_main() -> void:
 	_settings.visible = false
 	_controls.visible = false
 	_credits.visible = false
+	_welcome.visible = false
 	_garage.visible = false
 	_preview.visible = false
 	_tour_menu.visible = false
@@ -221,6 +230,17 @@ func _show_controls() -> void:
 	_summary.visible = false
 	_controls.visible = true
 	_controls.focus_first()
+
+
+## First start only: the welcome page instead of the main list.
+func _show_welcome() -> void:
+	_flow.visible = false
+	_fade.visible = true
+	_hint.visible = true
+	for panel: Control in [_main, _title, _summary, _settings, _controls, _credits, _garage, _preview, _tour_menu]:
+		panel.visible = false
+	_welcome.visible = true
+	_welcome.focus_first()
 
 
 func _show_credits() -> void:

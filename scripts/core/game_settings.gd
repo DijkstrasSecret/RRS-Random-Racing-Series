@@ -32,6 +32,8 @@ static var vsync: bool = true
 ## Frame rate cap in frames per second, 0 = no cap. Physics always runs at 120 Hz.
 static var max_fps: int = 0
 static var vibration: bool = true
+## The first-start welcome page has been shown (and left with LET'S RACE).
+static var welcome_seen: bool = false
 ## Camera field of view (degrees) when standing still.
 static var fov: float = 64.0
 ## How much the view widens at speed: 0 = not at all, 100 = +28 degrees.
@@ -94,6 +96,7 @@ static func ensure_loaded() -> void:
 	ai_difficulty = cfg.get_value("race", "ai_difficulty", ai_difficulty)
 	handling_profile = cfg.get_value("car", "handling_profile", handling_profile)
 	vibration = cfg.get_value("car", "vibration", vibration)
+	welcome_seen = cfg.get_value("game", "welcome_seen", welcome_seen)
 	sound_volume = cfg.get_value("audio", "sound", sound_volume)
 	music_volume = cfg.get_value("audio", "music", music_volume)
 	p1_car = cfg.get_value("garage", "p1_car", p1_car)
@@ -136,6 +139,7 @@ static func ensure_loaded() -> void:
 ## Tests call this so the saved settings and controls don't change their results.
 static func use_defaults() -> void:
 	_loaded = true
+	welcome_seen = true
 	ControlBindings.use_defaults()
 
 
@@ -147,6 +151,7 @@ static func save() -> void:
 	cfg.set_value("race", "ai_difficulty", ai_difficulty)
 	cfg.set_value("car", "handling_profile", handling_profile)
 	cfg.set_value("car", "vibration", vibration)
+	cfg.set_value("game", "welcome_seen", welcome_seen)
 	cfg.set_value("video", "look", look)
 	cfg.set_value("video", "fov", fov)
 	cfg.set_value("video", "speed_fov", speed_fov)
