@@ -4,8 +4,8 @@ extends SceneTree
 ## blimp, close and battle cameras, with a timing tower and lap counter,
 ## and the results at the end. Use with Godot's movie maker, windowed
 ## (override.cfg with window/size/no_focus=true):
-##   Godot.exe --path . --write-movie race.avi --fixed-fps 30 -s res://tests/record_race.gd -- --track=daytona --laps=5
-## Options: --track, --laps, --ai=9 (at most 9 names), --tiers=8 (car classes), --car=cup_camaro
+##   Godot.exe --path . --write-movie race.avi --fixed-fps 30 -s res://tests/record_race.gd -- --track=monza --laps=3
+## Options: --track, --laps, --ai=9 (at most 9 names), --tiers=8 (car classes), --car=ashford
 ## (the featured car, driven by the AI), --seconds=N (stop early), --no-overlay,
 ## --shot=chase|trackside|blimp|close|battle (one camera only), --time=1.
 
@@ -31,11 +31,11 @@ func _init() -> void:
 
 
 func _run() -> void:
-	var track := "daytona"
-	var laps := 5
+	var track := "monza"
+	var laps := 3
 	var ai_count := 9
 	var tiers := 8
-	var car := "cup_camaro"
+	var car := "ashford"
 	var seconds := 9999.0
 	var overlay := true
 	var only := ""

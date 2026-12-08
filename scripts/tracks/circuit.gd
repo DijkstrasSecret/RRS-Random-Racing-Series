@@ -270,7 +270,7 @@ func build_speed_profile(lateral_accel: float, brake_accel: float, top_speed: fl
 
 ## Sideways acceleration a car can hold on a banked road (slope `tilt`)
 ## when the tyres alone give `accel`: the banking holds part of the turn.
-## Measured, not textbook: on Daytona's 31 degrees (slope 0.6) the cars
+## Measured, not textbook: on a 31-degree banking (slope 0.6) the cars
 ## hold about 20% more than on the flat before they slide up to the wall
 ## (the tyres lose grip under the extra load).
 static func _banked_accel(accel: float, tilt: float) -> float:

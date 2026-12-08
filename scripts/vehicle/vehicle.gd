@@ -225,8 +225,8 @@ func current_steer_limit() -> float:
 
 
 ## Cornering grip (in g) the steering lock is sized for: the tyres' grip, plus
-## what a banked road adds (about the slope of the banking: Daytona's 31
-## degrees hold 0.6 g on their own), so the lock still reaches the grip limit
+## what a banked road adds (about the slope of the banking: a 31-degree
+## banking holds 0.6 g on its own), so the lock still reaches the grip limit
 ## on the banking.
 func _steer_grip() -> float:
 	var roll := absf(global_basis.x.y)
