@@ -27,6 +27,8 @@ func _run() -> void:
 	await _frames(30)
 	var menu := current_scene
 	_check("opening menu loaded", menu != null and menu.name == "MainMenu")
+	_check("no Steam here: SteamService stays off", not SteamService.is_running()
+			and SteamService.player_name() == "" and not SteamService.on_steam_deck())
 	var setup: RaceSetup = menu.get_node("RaceSetup")
 	_check("AI cars race behind the menu (%d)" % setup.ai_vehicles.size(), setup.ai_vehicles.size() == 5)
 	# First start: the welcome page, with the handling choice selected.
