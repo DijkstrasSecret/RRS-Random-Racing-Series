@@ -109,7 +109,7 @@ func _refresh() -> void:
 	if players == 1:
 		_hint.text = "Arrows / D-pad: choose      Enter / A: select      Y / R: livery on/off      Esc / B: back"
 	else:
-		_hint.text = "P1: WASD + Space, R livery, or pad 1      P2: arrows + Enter, L livery, or pad 2      Q / Backspace / B: change      Esc: back"
+		_hint.text = "P1: WASD + Space, R livery, or pad 1      P2: arrows + Enter, L livery, or pad 2      Q / Backspace / B: change or back"
 
 
 ## True if player `p` (0 or 1) has the livery switched on.
@@ -411,10 +411,11 @@ class PlayerCard extends Control:
 			_preview.size = Vector2(900, 456)
 			info.position = Vector2(950, 60)
 		else:
+			# Short enough that the six stat bars end above the car grid.
 			_preview.position = Vector2(0, 40)
-			_preview.size = Vector2(760, 216)
+			_preview.size = Vector2(760, 186)
 			_preview.camera_distance = 7.4
-			info.position = Vector2(4, 266)
+			info.position = Vector2(4, 234)
 			_name.add_theme_font_size_override("font_size", 32)
 			_badge_bg.custom_minimum_size = Vector2(38, 38)
 			_badge.add_theme_font_size_override("font_size", 24)

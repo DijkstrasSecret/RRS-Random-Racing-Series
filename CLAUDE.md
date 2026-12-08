@@ -42,7 +42,7 @@ godot --path . -s res://tests/screenshot_hud.gd -- --track=spa
   - Look for `<name> PASSED` / `<name> FAILED` and per-check `[ok]` / `[FAIL]` lines.
   - Probes (`*_probe.gd`) and `track_report.gd` print measurements to compare against earlier runs; they don't pass or fail.
   - Screenshot scripts write images for a person to look at.
-- Main smoke tests: `race_test`, `lap_test`, `drive_test`, `car_stats_test`, `damage_test`, `tournament_test`, `tournament_cards_test`, `menu_test`.
+- Main smoke tests: `race_test`, `lap_test`, `drive_test`, `car_stats_test`, `damage_test`, `tournament_test`, `tournament_cards_test`, `menu_test`, `pad_only_test`.
 - `tests/hitbox_check.gd` (windowed) checks that collision matches the drawn geometry for every track and car. Run it after touching collision, cars or track dressing.
 - There is no code linter or CI; `make docs-check` is the only automated rule check.
 - If Godot isn't installed, say so plainly in the PR and never claim tests passed.
