@@ -18,7 +18,7 @@ extends RefCounted
 
 const TRACKS: Array[Dictionary] = [
 	{
-		"id": "monza", "name": "MONZA", "seed": 31, "theme": "hills", "series": "F1", "hills": 5.0,
+		"id": "monza", "name": "MONTZA", "seed": 31, "theme": "hills", "series": "F1", "hills": 5.0,
 		"sectors": [0.34, 0.69],  # after the Roggia chicane / after Ascari
 		# Grandstands: Rettifilo, Roggia, Lesmo, Ascari, Parabolica. Gravel run-off.
 		"stands": [0.11, 0.31, 0.42, 0.62, 0.88], "runoff": "gravel",
@@ -37,7 +37,7 @@ const TRACKS: Array[Dictionary] = [
 		],
 	},
 	{
-		"id": "spa", "name": "SPA-FRANCORCHAMPS", "seed": 37, "theme": "mountains", "series": "F1",
+		"id": "spa", "name": "SPA-FRANCOCHAMPS", "seed": 37, "theme": "mountains", "series": "F1",
 		"sectors": [0.31, 0.72],  # before Les Combes / after Stavelot
 		# La Source, Eau Rouge, Les Combes, Pouhon, Stavelot, Bus Stop.
 		"stands": [0.03, 0.1, 0.32, 0.5, 0.64, 0.95], "runoff": "gravel",
@@ -48,7 +48,7 @@ const TRACKS: Array[Dictionary] = [
 			[0.29, 100.0], [0.33, 90.0], [0.4, 72.0], [0.5, 50.0], [0.58, 30.0], [0.64, 2.0],
 			[0.7, 6.0], [0.8, 25.0], [0.88, 40.0], [0.94, 50.0],
 		],
-		"tagline": "Ardennes classic. La Source hairpin, Eau Rouge, the long Kemmel run.",
+		"tagline": "Ardennes classic. A tight first hairpin, the famous uphill kink, the long run to the top.",
 		# Real F1 layout (open f1-circuits outline data), scaled down to about 60%.
 		"points": [
 			Vector2(0, 0), Vector2(0, -114), Vector2(11, -119), Vector2(56, -56), Vector2(68, -33), Vector2(88, 17),
@@ -67,11 +67,11 @@ const TRACKS: Array[Dictionary] = [
 		],
 	},
 	{
-		"id": "silverstone", "name": "SILVERSTONE", "seed": 41, "theme": "hills", "series": "F1", "hills": 6.0,
+		"id": "silverstone", "name": "SILVERSTOWN", "seed": 41, "theme": "hills", "series": "F1", "hills": 6.0,
 		"sectors": [0.31, 0.70],  # after Aintree / after Chapel
 		# Abbey, Maggotts-Becketts, Stowe, Vale-Club, Brooklands-Luffield. Painted asphalt run-off.
 		"stands": [0.06, 0.2, 0.46, 0.7, 0.88], "runoff": "asphalt",
-		"tagline": "Old airfield. Fast sweepers through Maggotts, Becketts and Chapel.",
+		"tagline": "Old airfield. Fast, flowing sweepers that reward commitment.",
 		# Real F1 layout (open f1-circuits outline data), scaled down to about 60%.
 		"points": [
 			Vector2(0, 0), Vector2(0, -112), Vector2(3, -132), Vector2(9, -147), Vector2(17, -156), Vector2(31, -167),
@@ -91,7 +91,7 @@ const TRACKS: Array[Dictionary] = [
 		],
 	},
 	{
-		"id": "istanbul", "name": "ISTANBUL PARK", "seed": 47, "theme": "hills", "series": "F1",
+		"id": "istanbul", "name": "ISTANBUL PARC", "seed": 47, "theme": "hills", "series": "F1",
 		"sectors": [0.30, 0.67],  # after Turn 6 / after Turn 11
 		# Turn 1, Turns 3-4, Turn 8, Turn 9, Turns 12-14.
 		"stands": [0.05, 0.21, 0.42, 0.62, 0.9], "runoff": "asphalt",
@@ -119,7 +119,7 @@ const TRACKS: Array[Dictionary] = [
 		],
 	},
 	{
-		"id": "holjes", "name": "HÖLJES", "seed": 53, "theme": "mountains", "series": "RX", "hills": 14.0,
+		"id": "holjes", "name": "HÖLLJES", "seed": 53, "theme": "mountains", "series": "RX", "hills": 14.0,
 		"runoff": "gravel", "surfaces": [[0.1385, 0.5326, "gravel"], [0.6406, 0.8712, "gravel"]],
 		"tagline": "Sweden's rallycross temple. Pine forest, loose gravel and a flying jump.",
 		# Rallycross circuit, layout follows the real track's character.
@@ -135,9 +135,9 @@ const TRACKS: Array[Dictionary] = [
 		],
 	},
 	{
-		"id": "lydden", "name": "LYDDEN HILL", "seed": 59, "theme": "hills", "series": "RX", "hills": 12.0,
+		"id": "lydden", "name": "LIDDEN HILL", "seed": 59, "theme": "hills", "series": "RX", "hills": 12.0,
 		"runoff": "gravel", "surfaces": [[0.1660, 0.5939, "gravel"]],
-		"tagline": "Where rallycross was born. Devil's Elbow, then up the gravel to North Bend.",
+		"tagline": "Where rallycross was born. A tight elbow, then up the gravel to the far bend.",
 		# Rallycross circuit, layout follows the real track's character.
 		"points": [
 			Vector2(0, 0), Vector2(0, -22), Vector2(0, -44), Vector2(0, -66), Vector2(7, -86), Vector2(28, -93),
@@ -155,7 +155,7 @@ const TRACKS: Array[Dictionary] = [
 		],
 	},
 	{
-		"id": "montalegre", "name": "MONTALEGRE", "seed": 61, "theme": "mountains", "series": "RX", "hills": 22.0,
+		"id": "montalegre", "name": "MONTALEGRA", "seed": 61, "theme": "mountains", "series": "RX", "hills": 22.0,
 		"runoff": "gravel", "surfaces": [[0.1210, 0.6015, "gravel"], [0.6360, 0.9240, "gravel"]],
 		"tagline": "Portuguese hills. A big left-right, a long gravel sweeper and a tight hairpin.",
 		# Rallycross circuit, layout follows the real track's character.
@@ -176,7 +176,7 @@ const TRACKS: Array[Dictionary] = [
 		],
 	},
 	{
-		"id": "hell", "name": "HELL", "seed": 67, "theme": "mountains", "series": "RX", "hills": 4.0,
+		"id": "hell", "name": "HELLE", "seed": 67, "theme": "mountains", "series": "RX", "hills": 4.0,
 		"runoff": "gravel", "surfaces": [[0.3570, 0.6121, "gravel"]],
 		"tagline": "Fast and flat by the Norwegian fjord. Long straights, one gravel loop.",
 		# Rallycross circuit, layout follows the real track's character.

@@ -9,7 +9,7 @@ signal start
 ## Emitted when the player leaves without starting (BACK or Esc / B).
 signal back
 
-const TRACK_SETS: PackedStringArray = ["ALL TRACKS", "F1 CIRCUITS", "RALLYCROSS + ISLAND"]
+const TRACK_SETS: PackedStringArray = ["ALL TRACKS", "GP CIRCUITS", "RALLYCROSS + ISLAND"]
 
 var track_set := 0
 var _start_button: Button
