@@ -97,9 +97,9 @@ We use **a custom raycast vehicle on a `RigidBody3D`**, not Godot's built-in `Ve
 ### 6.3 The "arcade" assists (what makes it *semi*-arcade)
 These sit **on top of** the physics. They are corrective forces and input shaping, never replacements:
 
-1. **Steering assist:** speed-sensitive steering lock, plus auto counter-steer that eases toward the velocity direction during slides.
+1. **Steering assist:** speed-sensitive steering lock, plus auto counter-steer that eases toward the velocity direction during slides. Full lock at any speed asks for a fixed multiple of the angle where cornering grip peaks (about 1.4 × the geometric angle for a grip-limited turn): Arcade 1.3×, Sport 1.6×, Sim 2.3×. So the whole stick stays usable at 250 km/h, not just its first third.
 2. **Stability assist:** a small yaw-damping torque when the yaw rate exceeds what the steering asks for. Off in "Sim" mode.
-3. **Traction control & ABS:** slip-ratio limiting, with strength 0–100%.
+3. **Traction control & ABS:** slip-ratio limiting, with strength 0–100%. On Arcade the ABS also leaves room for steering (the more a tyre is cornering, the less it may slip lengthways), so a car braking while turning still turns in, and the tyres get 20% extra braking grip so cars stop shorter than real ones.
 4. **Drift-friendly grip falloff:** after peak slip angle the lateral curve stays high (≈85–90% of peak) instead of dropping off a cliff. Slides are long and controllable.
 5. **Air control (small):** limited pitch/roll correction when airborne, for rally jumps.
 6. **Catch-up and assists off in ranked/daily.**

@@ -79,6 +79,9 @@ const WEAR_PER_J := 3.6e-7
 var punctured := false
 ## Tournament grip bonuses (CarPerks sets it every tick).
 var perk_grip := 1.0
+## Braking grip multiplier while the brakes are on (the handling profile's
+## brake_grip; 1 = real tyre).
+var brake_grip := 1.0
 var deflate := 0.0
 var toe := 0.0
 var detached := false
@@ -259,6 +262,11 @@ func substep(h: float) -> void:
 			dfx_dsx = mu_load * (slope * c2 + f_norm / rho * (1.0 - c2))
 		else:
 			dfx_dsx = mu_load * TireModel.curve_slope(0.0, tire_shape)
+		# Braking (the force opposes the rolling direction): the profile's
+		# extra braking grip, lengthways only.
+		if brake_torque > 0.0 and fx * v_long < 0.0:
+			fx *= brake_grip
+			dfx_dsx *= brake_grip
 		dfx_domega = dfx_dsx * radius / (peak_slip_ratio * d)
 
 	# Implicit Euler: the tyre's stiffness acts like extra inertia, which
