@@ -43,6 +43,7 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	add_to_group("no_damage")  # background cars stay clean
 	get_tree().paused = false
+	SteamService.start(get_tree())  # once per run; a no-op without Steam
 	MusicPlayer.start_menu()
 	_camera = $ChaseCamera
 	_camera.mode = ChaseCamera.Mode.FAR

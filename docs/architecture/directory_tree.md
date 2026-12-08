@@ -28,7 +28,7 @@ RRS-Random-Racing-Series/
 ├── scripts/
 │   ├── ai/                The AI driver that follows the racing line and avoids other cars.
 │   ├── camera/            The chase camera.
-│   ├── core/              Global game state: car roster, saved settings and the music player.
+│   ├── core/              Global game state: car roster, saved settings, the music player and the optional Steam connection.
 │   ├── fx/                Controls for the retro PS1/PS2 visual look.
 │   ├── input/             The shared driver-input class, plus player input and input-action setup.
 │   ├── modes/             Setup logic for the drive and versus modes.
