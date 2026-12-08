@@ -50,6 +50,7 @@ godot --path . -s res://tests/screenshot_hud.gd -- --track=spa
 Python tools (run from the repo root):
 - `python tools/make_car_configs.py` regenerates every `assets/cars/<id>/<id>.tres`. **Edit car numbers in this script, not in the `.tres` files.**
 - `tools/blender_*.py` build the car and track-kit models; they need Blender (the Blender MCP server in `.mcp.json`).
+- `python tools/make_icon.py` rebuilds the app icon (`assets/ui/icon.png` and `icon.ico`) from the logo. It needs Pillow.
 - `python tools/md_to_pdf.py docs/design/RRS_Design_Concept.md` rebuilds the design PDF. **Rebuild it whenever that doc changes.**
 
 ## Architecture

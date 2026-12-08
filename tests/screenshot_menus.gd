@@ -1,5 +1,5 @@
 extends SceneTree
-## Saves screenshots of the credits page (top and further down), the controls
+## Saves screenshots of the first-start welcome page, the credits page (top and further down), the controls
 ## page, the settings page (top and bottom) and the race flow screens (car
 ## select for 1 and 2 players, track select, race settings) to
 ## user://screenshots, with no user input.
@@ -25,6 +25,10 @@ func _run() -> void:
 	change_scene_to_file(GameSettings.MAIN_MENU)
 	await _frames(20)
 	var menu := current_scene
+	menu._show_welcome()
+	await _frames(20)
+	await _save("welcome")
+	menu._show_main()
 	menu._show_credits()
 	await _frames(20)
 	await _save("credits")

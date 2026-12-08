@@ -1,6 +1,6 @@
 extends SceneTree
 ## Walks through the menus like a player would (keyboard / gamepad actions):
-## opening menu -> settings -> change laps -> back -> credits -> controls (remap a key) -> back -> race (car select, track
+## first-start welcome page -> opening menu -> settings -> change laps -> back -> credits -> controls (remap a key) -> back -> race (car select, track
 ## select, race settings) -> pause -> resume -> pause -> main menu -> split
 ## screen (both players choose at once). Restores the saved settings afterwards.
 ## Run: Godot_console.exe --headless --path . -s res://tests/menu_test.gd
@@ -21,12 +21,27 @@ func _run() -> void:
 	GameSettings.ensure_loaded()
 	ControlBindings.use_defaults()  # remaps below never touch the player's controls.cfg
 	GameSettings.ai_tiers = 15  # known start; the saved file is put back at the end
+	GameSettings.welcome_seen = false  # as on the very first start
+	var handling_before := GameSettings.handling_profile
 	change_scene_to_file(GameSettings.MAIN_MENU)
 	await _frames(30)
 	var menu := current_scene
 	_check("opening menu loaded", menu != null and menu.name == "MainMenu")
 	var setup: RaceSetup = menu.get_node("RaceSetup")
 	_check("AI cars race behind the menu (%d)" % setup.ai_vehicles.size(), setup.ai_vehicles.size() == 5)
+	# First start: the welcome page, with the handling choice selected.
+	var welcome := _find(menu, "WelcomePanel") as WelcomePanel
+	var handling := root.gui_get_focus_owner() as OptionRow
+	_check("first start shows the welcome page, HANDLING selected", welcome != null and welcome.is_visible_in_tree()
+			and handling != null and handling.text == "HANDLING")
+	await _action("ui_right")
+	_check("right arrow changes the handling (%d -> %d)" % [handling_before, GameSettings.handling_profile],
+			GameSettings.handling_profile != handling_before)
+	await _action("ui_left")
+	await _action("ui_down")
+	await _action("ui_accept")
+	_check("LET'S RACE opens the main menu and the page won't show again",
+			not welcome.is_visible_in_tree() and GameSettings.welcome_seen and GameSettings.handling_profile == handling_before)
 	var focused := root.gui_get_focus_owner() as Button
 	_check("RACE is selected first", focused != null and focused.text == "RACE")
 
