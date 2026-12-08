@@ -1,6 +1,6 @@
 extends SceneTree
 ## Walks through the menus like a player would (keyboard / gamepad actions):
-## opening menu -> settings -> change laps -> back -> credits -> back -> race (car select, track
+## opening menu -> settings -> change laps -> back -> credits -> controls (remap a key) -> back -> race (car select, track
 ## select, race settings) -> pause -> resume -> pause -> main menu -> split
 ## screen (both players choose at once). Restores the saved settings afterwards.
 ## Run: Godot_console.exe --headless --path . -s res://tests/menu_test.gd
@@ -19,6 +19,7 @@ func _init() -> void:
 
 func _run() -> void:
 	GameSettings.ensure_loaded()
+	ControlBindings.use_defaults()  # remaps below never touch the player's controls.cfg
 	GameSettings.ai_tiers = 15  # known start; the saved file is put back at the end
 	change_scene_to_file(GameSettings.MAIN_MENU)
 	await _frames(30)
@@ -72,6 +73,23 @@ func _run() -> void:
 	await _pad(JOY_BUTTON_B, 1)
 	focused = root.gui_get_focus_owner() as Button
 	_check("B leaves the credits", focused != null and focused.text == "RACE" and not credits.is_visible_in_tree())
+
+	# CONTROLS: change player 1's throttle key to I, then on the pad, handbrake to B.
+	for i in 6:
+		await _action("ui_down")
+	await _action("ui_accept")
+	await _frames(3)
+	await _action("ui_accept")
+	await _key(KEY_I)
+	_check("CONTROLS: throttle remapped to I (%s)" % ControlBindings.label("throttle", ControlBindings.P1),
+			ControlBindings.label("throttle", ControlBindings.P1) == "I"
+			and InputMap.action_has_event(&"p1_throttle", _key_event(KEY_I)))
+	_check("the cell keeps focus after a remap", root.gui_get_focus_owner() is Button
+			and (root.gui_get_focus_owner() as Button).text == "I")
+	ControlBindings.reset()
+	await _pad(JOY_BUTTON_B, 1)
+	focused = root.gui_get_focus_owner() as Button
+	_check("B leaves the controls", focused != null and focused.text == "RACE")
 
 	# RACE -> car select -> track select -> race settings -> race.
 	await _pad(JOY_BUTTON_A, 0)
@@ -205,6 +223,22 @@ func _action(action: String) -> void:
 	up.pressed = false
 	Input.parse_input_event(up)
 	await _frames(3)
+
+
+func _key(code: Key) -> void:
+	var e := _key_event(code)
+	e.pressed = true
+	Input.parse_input_event(e)
+	await _frames(2)
+	var up := _key_event(code)
+	Input.parse_input_event(up)
+	await _frames(3)
+
+
+func _key_event(code: Key) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.physical_keycode = code
+	return e
 
 
 func _pad(button: JoyButton, device: int) -> void:
