@@ -11,6 +11,7 @@ var _setup: RaceSetup
 var _main: VBoxContainer
 var _settings: SettingsPanel
 var _controls: ControlsPanel
+var _credits: CreditsPanel
 var _garage: GaragePanel
 var _preview: CarPreview
 var _summary: Label
@@ -113,6 +114,7 @@ func _build_ui() -> void:
 	_main.add_child(MenuStyle.button("PRACTICE", func() -> void: _go(GameSettings.PRACTICE)))
 	_main.add_child(MenuStyle.button("SETTINGS", _show_settings))
 	_main.add_child(MenuStyle.button("CONTROLS", _show_controls))
+	_main.add_child(MenuStyle.button("CREDITS", _show_credits))
 	_main.add_child(MenuStyle.button("QUIT", func() -> void: get_tree().quit()))
 	column.add_child(_main)
 	_tour_menu = VBoxContainer.new()
@@ -136,6 +138,10 @@ func _build_ui() -> void:
 	_controls.visible = false
 	_controls.closed.connect(_show_main)
 	column.add_child(_controls)
+	_credits = CreditsPanel.new()
+	_credits.visible = false
+	_credits.closed.connect(_show_main)
+	column.add_child(_credits)
 	_garage = GaragePanel.new()
 	_garage.visible = false
 	_garage.closed.connect(_show_main)
@@ -151,7 +157,7 @@ func _build_ui() -> void:
 	_garage.car_shown.connect(_preview.show_car)
 
 	_build_flow(root)
-	for panel: Control in [_main, _tour_menu, _settings, _controls, _garage, _race_settings, _tour_settings]:
+	for panel: Control in [_main, _tour_menu, _settings, _controls, _credits, _garage, _race_settings, _tour_settings]:
 		if panel:
 			MenuStyle.card(panel)
 
@@ -177,6 +183,7 @@ func _show_main() -> void:
 	_hint.visible = true
 	_settings.visible = false
 	_controls.visible = false
+	_credits.visible = false
 	_garage.visible = false
 	_preview.visible = false
 	_tour_menu.visible = false
@@ -214,6 +221,14 @@ func _show_controls() -> void:
 	_summary.visible = false
 	_controls.visible = true
 	_controls.focus_first()
+
+
+func _show_credits() -> void:
+	_main.visible = false
+	_title.visible = false
+	_summary.visible = false
+	_credits.visible = true
+	_credits.focus_first()
 
 
 func _build_flow(root: Control) -> void:
