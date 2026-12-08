@@ -1,9 +1,11 @@
 extends Control
 ## Between tournament races: the standings, then each player's shop: 2 stat
-## cards + 2 unlock cards, and buttons for fresh tyres, repairs, a reroll,
-## the rival (with Rival Bounty) and READY. Split screen: two shops, each
-## player with their own keys / pad. After the last race it becomes the podium.
-## Keys: left / right to move, Enter / A (P1: Space) to buy or press.
+## cards + 2 unlock cards, then READY (one step right of the last card) and
+## buttons for fresh tyres, repairs, a reroll and the rival (with Rival
+## Bounty). Split screen: two shops, each player with their own keys / pad.
+## After the last race it becomes the podium.
+## Keys: left / right to move, Enter / A (P1: Space) to buy or press, and
+## START / Tab (P2: right Shift) to be ready from anywhere.
 
 const CARD_W := 232.0
 
@@ -37,9 +39,9 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## The buttons after the 4 cards, for this racer.
+## The buttons after the 4 cards, for this racer: READY first.
 func _buttons(rc: Dictionary) -> PackedStringArray:
-	var out := PackedStringArray()
+	var out := PackedStringArray(["ready"])
 	if GameSettings.tyre_wear > 0.0:
 		out.append("tyres")
 	if GameSettings.damage > 0:
@@ -47,7 +49,6 @@ func _buttons(rc: Dictionary) -> PackedStringArray:
 	out.append("reroll")
 	if int((rc.unlocks as Dictionary).get("rival_bounty", 0)) > 0:
 		out.append("rival")
-	out.append("ready")
 	return out
 
 
@@ -147,9 +148,13 @@ func _draw_shop(r: Rect2, player: int) -> void:
 	var bx := r.position.x + 24 + 4 * (CARD_W + 14)
 	var bw := r.end.x - 24 - bx
 	var buttons := _buttons(rc)
-	var bh := (card_h - 8.0 * (buttons.size() - 1)) / buttons.size()
+	# READY gets twice the height of the others.
+	var bh := (card_h - 8.0 * (buttons.size() - 1)) / (buttons.size() + 1)
+	var by := top
 	for n in buttons.size():
-		var br := Rect2(bx, top + n * (bh + 8.0), bw, bh)
+		var h := bh * 2.0 if n == 0 else bh
+		var br := Rect2(bx, by, bw, h)
+		by += h + 8.0
 		var sel: bool = _cursor[p] == 4 + n and not _is_ready[p]
 		match buttons[n]:
 			"tyres":
@@ -165,12 +170,19 @@ func _draw_shop(r: Rect2, player: int) -> void:
 				_button(br, "RIVAL: %s ▸" % who, sel, Color(0.6, 0.45, 0.1))
 			"ready":
 				_button(br, "READY ✓" if _is_ready[p] else "READY", sel or _is_ready[p], Color(0.2, 0.65, 0.3))
+				if not _is_ready[p] and br.size.y > 50.0:
+					var key := "START / TAB" if Tournament.players == 1 else ("START / TAB" if player == 1 else "START / R-SHIFT")
+					draw_string(_font, Vector2(br.position.x, br.get_center().y + 30), key, HORIZONTAL_ALIGNMENT_CENTER,
+							br.size.x, 13, Color(1, 1, 1, 0.75))
+				elif _is_ready[p] and Tournament.players == 2:
+					draw_string(_font, Vector2(br.position.x, br.get_center().y + 30), "waiting for the other player",
+							HORIZONTAL_ALIGNMENT_CENTER, br.size.x, 13, Color(1, 1, 1, 0.75))
 	var foot_y := r.end.y - 18
 	if Time.get_ticks_msec() / 1000.0 < _flash_until[p]:
 		_text(Vector2(r.position.x + 24, foot_y), _flash[p], 18, Color(1.0, 0.5, 0.4), true)
 	else:
-		var keys := "Left / right: choose   Enter / A: buy or press" if Tournament.players == 1 else \
-				("A / D + Space   or pad 1" if player == 1 else "Arrows + Enter   or pad 2")
+		var keys := "Left / right: choose   Enter / A: buy or press   START / Tab: ready" if Tournament.players == 1 else \
+				("A / D + Space, Tab: ready   or pad 1" if player == 1 else "Arrows + Enter, right Shift: ready   or pad 2")
 		_text(Vector2(r.position.x + 24, foot_y), keys, 15, MenuStyle.DIM)
 
 
@@ -200,8 +212,12 @@ func _draw_card(cr: Rect2, card: Dictionary, rc: Dictionary, sel: bool, compact:
 	if note != "":
 		_text(cr.position + Vector2(14, 106), note, 13, Color(1.0, 0.82, 0.25), true)
 		desc_y = 128.0
+	# As many lines as fit above the BUY bar (smaller text in split screen).
+	var desc_size := 13 if compact else 15
+	var line_h := desc_size * 1.4
+	var lines := int((cr.size.y - 50.0 - desc_y) / line_h) + 1
 	draw_multiline_string(_font, cr.position + Vector2(14, desc_y), Upgrades.describe_card(card), HORIZONTAL_ALIGNMENT_LEFT,
-			cr.size.x - 28, 15, 5 if compact else 9, MenuStyle.DIM)
+			cr.size.x - 28, desc_size, lines, MenuStyle.DIM)
 	var price := Rect2(cr.position + Vector2(14, cr.size.y - 44), Vector2(cr.size.x - 28, 32))
 	draw_rect(price, Color(0.95, 0.75, 0.1) if afford else Color(0.3, 0.3, 0.33))
 	draw_string(_bold, price.position + Vector2(0, 23), "BUY  ·  %d PTS" % cost, HORIZONTAL_ALIGNMENT_CENTER,
@@ -254,6 +270,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			Tournament.finish()
 			get_tree().change_scene_to_file(GameSettings.MAIN_MENU)
 		return
+	# Taken now: READY can switch to the race scene and take this node out of the tree.
+	var viewport := get_viewport()
 	for player in Tournament.players:
 		var dev := player + 1 if Tournament.players == 2 else 0
 		if _any(event, dev, "left"):
@@ -262,10 +280,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			_move(player, 1)
 		elif _any(event, dev, "accept"):
 			_press(player)
+		elif _ready_key(event, dev):
+			_set_ready(player)
 		else:
 			continue
-		get_viewport().set_input_as_handled()
+		viewport.set_input_as_handled()
 		return
+
+
+## START / Tab / right Shift: dev 0 = any of them (single player), 1 / 2 = that player's own.
+func _ready_key(event: InputEvent, dev: int) -> bool:
+	if dev == 0:
+		return event.is_action_pressed("p1_menu_ready") or event.is_action_pressed("p2_menu_ready")
+	return event.is_action_pressed("p%d_menu_ready" % dev)
 
 
 ## dev 0 = any keys / pads (single player), 1 / 2 = that player's own.
@@ -317,12 +344,17 @@ func _press(p: int) -> void:
 		"rival":
 			Tournament.next_rival(rc)
 		"ready":
-			_is_ready[p] = true
-			var all_ready := true
-			for k in Tournament.players:
-				all_ready = all_ready and _is_ready[k]
-			if all_ready:
-				get_tree().change_scene_to_file(Tournament.race_scene())
+			_set_ready(p)
+
+
+## Player p is done shopping; the next race starts once every player is.
+func _set_ready(p: int) -> void:
+	_is_ready[p] = true
+	var all_ready := true
+	for k in Tournament.players:
+		all_ready = all_ready and _is_ready[k]
+	if all_ready:
+		get_tree().change_scene_to_file(Tournament.race_scene())
 
 
 func _say(p: int, msg: String) -> void:
