@@ -40,5 +40,5 @@ RRS-Random-Racing-Series/
 ├── soundtrack/            Godot import files only; the licensed MP3s are kept off the repo.
 ├── store/                 Steam store images and screenshots built by tools/make_store_art.py; a .gdignore keeps them out of the game.
 ├── tests/                 About 40 scripts that run without a window: smoke tests, probes, checks and screenshot capture.
-└── tools/                 Python scripts that build cars and the track kit in Blender, generate sounds, export the docs to PDF, check the doc rules (`docs_check.py`) and build the Steam store images.
+└── tools/                 Python scripts that build cars and the track kit in Blender, generate sounds, export the docs to PDF, check the doc rules (`docs_check.py`), build the Steam store images and upload builds to Steam.
 ```
