@@ -81,6 +81,10 @@ static func ensure() -> void:
 		"accept": [KEY_ENTER, KEY_KP_ENTER], "back": [KEY_BACKSPACE], "alt": [KEY_L]})
 	# Extra menu button (livery on / off): Y on any pad, R or L.
 	_add("menu_alt", [_key(KEY_R), _key(KEY_L), _button(JOY_BUTTON_Y)])
+	# "I'm done" from anywhere on a screen (tournament shop READY): START on
+	# that player's pad, Tab (P1) or right Shift (P2).
+	_add("p1_menu_ready", [_key(KEY_TAB), _button(JOY_BUTTON_START, 0)])
+	_add("p2_menu_ready", [_key_at(KEY_SHIFT, KEY_LOCATION_RIGHT), _button(JOY_BUTTON_START, 1)])
 
 
 ## Adds "p<player>_menu_<up/down/left/right/accept/back>": keys plus that player's gamepad.

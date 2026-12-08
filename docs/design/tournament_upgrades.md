@@ -36,6 +36,7 @@ The race ends once every human player has finished or is out.
 
 ## Shop
 - Each shop shows 4 cards: 2 stat cards and 2 unlock cards.
+- READY sits right after the cards (one step right of the last card), above the service buttons. START (pad), Tab (P1) or right Shift (P2) readies a player from anywhere in the shop; the next race starts once every player is ready.
 - Rarity odds blend from the first shop to the last:
 
 | Shop | Common | Rare | Epic | Legendary |
