@@ -138,6 +138,8 @@ A single **Handling Profile** slider sets all of these together, with an advance
 
 All cars are **original designs**. No licensed or real-brand vehicles.
 
+Cars and circuits carry **look-alike names** that echo a real car or place without using it ("BMV 325i (E30)", "ASTIN MARTEN DB11 V12", "MONTZA", "SILVERSTOWN"). No real brand, model or circuit name, logo or badge appears anywhere a player can see it: menus, HUD, shop or car liveries. Track taglines do not name real corners. The circuit series is labelled "GP CIRCUIT", not "F1".
+
 ### 7.2 Car data model (`VehicleConfig` resource)
 `mass`, `center_of_mass`, `inertia_scale`, `wheelbase/track`, per-axle `spring_rate / damper_bump / damper_rebound / anti_roll / rest_length / max_travel`, `tire_curve (long/lat)`, `torque_curve`, `gear_ratios`, `final_drive`, `diff_type`, `brake_torque`, `brake_bias`, `drag_coef`, `downforce_coef`, `aero_balance`.
 
